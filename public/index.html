@@ -102,9 +102,10 @@
           <summary><span>Досрочные платежи</span><span class="budget-terms-summary" id="budget-extra-summary"></span></summary>
           <div class="detail-content">
             <label class="budget-field" for="budget-monthly-extra">Досрочная доплата в месяц
-              <span class="input-frame"><input id="budget-monthly-extra" type="text" inputmode="numeric" aria-describedby="budget-extra-hint"><span>₽/мес.</span></span>
+              <span class="input-frame"><input id="budget-monthly-extra" type="text" inputmode="numeric" aria-describedby="budget-extra-hint budget-extra-effect"><span>₽/мес.</span></span>
             </label>
             <p class="hint" id="budget-extra-hint">С первого месяца эта сумма идёт из зарплаты сверх обязательного платежа и сокращает срок кредита.</p>
+            <p class="hint" id="budget-extra-effect" role="status" hidden></p>
             <div id="budget-planned-payments"></div>
             <button type="button" class="outline-button add-payment" id="budget-add-payment">Добавить досрочный платёж</button>
           </div>

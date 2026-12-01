@@ -256,6 +256,11 @@ export function setupAffordability(onChange: () => void) {
       prepayment: { goal: 'term', payoffReserve, monthly: { startMonth: 1, amount: monthlyExtra }, lumps },
     }) : null;
     const schedule = payoff?.schedule ?? null;
+    const baseline = payoff?.withoutMonthlyExtra ?? null;
+    const monthlyMonthsSaved = baseline && schedule ? baseline.rows.length - schedule.rows.length : null;
+    budgetElement('extra-effect').hidden = monthlyMonthsSaved === null;
+    budgetText('extra-effect', monthlyMonthsSaved === null ? '' : 'Срок кредита сокращается на '
+      + monthlyMonthsSaved + '\u00a0' + monthWord(monthlyMonthsSaved) + ' по сравнению с ипотекой без ежемесячной доплаты.');
     plannedPayments.showApplied(start, months, schedule);
     const comparison = payoff?.lumpComparison;
     budgetElement('lump-comparison').hidden = !comparison;
@@ -297,7 +302,6 @@ export function setupAffordability(onChange: () => void) {
     budgetText('salary-average', money(monthlyIncome));
     showSalaryChart(salaryChart, balances, salaryPeriod, schedule?.rows.length ?? months, start);
     showSalaryFlow(estimate, balances, start);
-    const baseline = payoff?.withoutMonthlyExtra ?? null;
     chart.set(schedule ? {
       result: schedule, start, baseline: comparison?.withoutLump ?? baseline,
       baselineLabel: comparison ? 'Без платежей по датам' : 'Без ежемесячной доплаты',
