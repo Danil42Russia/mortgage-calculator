@@ -85,19 +85,23 @@ export function setupBankPaymentsChart(card: HTMLElement) {
 export function setupMortgageChart(card: HTMLElement, onModeChange: () => void) {
   const canvas = card.querySelector('canvas')!;
   const plot = new SeriesChart(canvas, card.querySelector<HTMLElement>('.chart-tooltip')!, card.querySelector<HTMLElement>('[role=status]')!);
-  const controls = card.querySelector('fieldset')!;
+  const controls = card.querySelector<HTMLElement>('.debt-chart-mode')!;
   const radios = controls.querySelectorAll('input');
+  const periodControls = card.querySelector<HTMLElement>('.payment-chart-period')!;
+  const periodRadios = periodControls.querySelectorAll('input');
   const caption = card.querySelector<HTMLElement>('.debt-chart-caption')!;
   const balanceLegend = card.querySelector<HTMLElement>('.balance-legend')!;
   const paymentLegend = card.querySelector<HTMLElement>('.payment-legend')!;
   const note = card.querySelector<HTMLElement>('.debt-chart-note')!;
   canvas.setAttribute('aria-describedby', note.id);
   let mode: 'balance' | 'payments' = 'balance';
+  let paymentPeriod: 'year' | 'month' = 'year';
   let data: MortgageChartData | null = null;
 
   function render() {
     const payments = mode === 'payments';
     controls.hidden = !data;
+    periodControls.hidden = !data || !payments;
     caption.hidden = !data;
     paymentLegend.hidden = !data || !payments;
     balanceLegend.hidden = !data?.baseline || payments;
@@ -110,24 +114,29 @@ export function setupMortgageChart(card: HTMLElement, onModeChange: () => void) 
 
     const { result, baseline, baselineLabel, start } = data;
     if (payments) {
-      const years = summarizeSchedule(result.rows, 'year', start.month);
-      const annualPayments = years.map(year => year.payment);
-      caption.textContent = 'Максимум выплат за один год — ' + rubles(Math.max(...annualPayments))
+      const byMonth = paymentPeriod === 'month';
+      const periods = summarizeSchedule(result.rows, paymentPeriod, start.month);
+      const periodLabel = byMonth ? 'месяц' : 'год';
+      caption.textContent = 'Максимум выплат за один ' + periodLabel + ' — ' + rubles(Math.max(...periods.map(period => period.payment)))
         + '. Выплаты за весь срок — ' + rubles(result.totalPaid) + '.'
         + (result.totalPrepayment ? ' Досрочные взносы входят в основной долг.' : '');
-      canvas.setAttribute('aria-label', 'Основной долг и проценты за год. Используйте стрелки для выбора года.');
-      const crossover = years.find(year => year.principal > year.interest);
+      canvas.setAttribute('aria-label', 'Основной долг и проценты за ' + periodLabel + '. '
+        + (byMonth ? 'Стрелки влево и вправо переключают годы, вверх и вниз — месяцы.' : 'Используйте стрелки для выбора года.'));
+      const periodName = (index: number) => byMonth ? formatPaymentPeriod(index + 1, start)
+        : formatPaymentYear(index, start, result.rows.length);
+      const crossover = periods.find(period => period.principal > period.interest);
       note.textContent = crossover
         ? 'Первый период, когда на погашение долга уйдёт больше, чем на проценты, — '
-          + formatPaymentYear(crossover.period - 1, start, result.rows.length) + '.'
-        : 'В каждом году выплаты процентов не меньше суммы погашения основного долга.';
+          + periodName(crossover.period - 1) + '.'
+        : 'В каждом ' + (byMonth ? 'месяце' : 'году') + ' выплаты процентов не меньше суммы погашения основного долга.';
       plot.setSeries({
-        values: annualPayments,
-        valueAxisLabel: '₽ за год',
-        stack: { lower: years.map(year => year.principal), lowerLabel: 'Основной долг', upperLabel: 'Проценты', totalLabel: 'Итого за год' },
-        axisStep: 1,
-        axisLabel: index => String(start.year + index),
-        pointLabel: index => formatPaymentYear(index, start, result.rows.length),
+        values: periods.map(period => period.principal), label: 'Основной долг',
+        comparison: { values: periods.map(period => period.interest), label: 'Проценты' },
+        totalLabel: 'Итого за ' + periodLabel,
+        valueAxisLabel: '₽ за ' + periodLabel,
+        axisStep: byMonth ? 12 : 1,
+        axisLabel: index => byMonth ? paymentAxisLabel(index + 1, start) : String(start.year + index),
+        pointLabel: periodName,
         formatValue: rubles,
       });
     } else {
@@ -159,11 +168,19 @@ export function setupMortgageChart(card: HTMLElement, onModeChange: () => void) 
     render();
     onModeChange();
   });
+  for (const radio of periodRadios) radio.addEventListener('change', () => {
+    paymentPeriod = radio.value === 'month' ? 'month' : 'year';
+    render();
+    onModeChange();
+  });
   return {
     get mode() { return mode; },
+    get paymentPeriod() { return paymentPeriod; },
     restore(params: URLSearchParams) {
       mode = params.get('debtChart') === 'payments' ? 'payments' : 'balance';
+      paymentPeriod = params.get('paymentPeriod') === 'month' ? 'month' : 'year';
       for (const radio of radios) radio.checked = radio.value === mode;
+      for (const radio of periodRadios) radio.checked = radio.value === paymentPeriod;
     },
     set(next: MortgageChartData | null) {
       data = next;

@@ -452,6 +452,6 @@ export function setupAffordability(onChange: () => void) {
 
   // Include even the current month so the shared timeline stays fixed when opened later.
   return { restore, hash: () => calculatorHash('affordability',
-    { ...state, payments: encodePlan(plannedPayments.plan), debtChart: chart.mode },
-    { ...defaults, startMonth: '', payments: '', debtChart: 'balance' }) };
+    { ...state, payments: encodePlan(plannedPayments.plan), debtChart: chart.mode, paymentPeriod: chart.paymentPeriod },
+    { ...defaults, startMonth: '', payments: '', debtChart: 'balance', paymentPeriod: 'year' }) };
 }

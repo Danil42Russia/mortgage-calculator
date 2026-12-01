@@ -151,6 +151,10 @@
             <label><input type="radio" name="budget-debt-chart-mode" value="balance" checked><span>Остаток долга</span></label>
             <label><input type="radio" name="budget-debt-chart-mode" value="payments"><span>Из чего состоит платёж</span></label>
           </fieldset>
+          <fieldset class="payment-chart-period segmented" aria-label="Период платежей на графике" hidden>
+            <label><input type="radio" name="budget-payment-chart-period" value="year" checked><span>По годам</span></label>
+            <label><input type="radio" name="budget-payment-chart-period" value="month"><span>По месяцам</span></label>
+          </fieldset>
           <div class="chart-wrap">
             <canvas id="budget-chart" tabindex="-1" aria-label="Остаток долга. Используйте стрелки влево и вправо для просмотра значений."></canvas>
             <div class="chart-empty" id="budget-chart-empty">Укажите зарплату, чтобы построить график.</div>
@@ -158,7 +162,7 @@
             <div class="sr-only" id="budget-chart-live" role="status"></div>
           </div>
           <div class="legend balance-legend" hidden><span><i></i> По вашему плану</span><span class="baseline-legend"><i></i> <span data-baseline-label></span></span></div>
-          <div class="legend payment-legend" hidden><span><i></i> Основной долг</span><span><i></i> Проценты</span></div>
+          <div class="legend payment-legend" hidden><span><i></i> Основной долг</span><span class="interest-legend"><i></i> Проценты</span></div>
           <p class="hint debt-chart-note" id="budget-chart-note" hidden></p>
         </section>
         <section class="card chart-card bank-payments" id="budget-bank-payments" aria-labelledby="budget-bank-payments-title" hidden>

@@ -14,6 +14,7 @@ interface ChartSeries {
   values: number[];
   label?: string;
   comparison?: { values: number[]; label: string };
+  totalLabel?: string;
   axisLabel: (index: number) => string;
   firstAxisIndex?: number;
   pointLabel: (index: number) => string;
@@ -22,7 +23,6 @@ interface ChartSeries {
   formatValue?: (value: number) => string;
   fitValues?: boolean;
   marker?: { index: number; label: string; value?: number };
-  stack?: { lower: number[]; lowerLabel: string; upperLabel: string; totalLabel: string };
 }
 
 export class SeriesChart {
@@ -30,12 +30,18 @@ export class SeriesChart {
   private activeMonth: number | null = null;
   private maxMonth = 0;
   private plot: Plot | null = null;
+  private readonly canvas: HTMLCanvasElement;
+  private readonly tooltip: HTMLElement;
+  private readonly live: HTMLElement;
 
   constructor(
-    private readonly canvas: HTMLCanvasElement,
-    private readonly tooltip: HTMLElement,
-    private readonly live: HTMLElement,
+    canvas: HTMLCanvasElement,
+    tooltip: HTMLElement,
+    live: HTMLElement,
   ) {
+    this.canvas = canvas;
+    this.tooltip = tooltip;
+    this.live = live;
     new ResizeObserver(() => this.draw()).observe(canvas);
 
     const inspect = (event: PointerEvent) => {
@@ -43,9 +49,7 @@ export class SeriesChart {
       const { left, right } = this.plot;
       const offset = event.clientX - canvas.getBoundingClientRect().left;
       const ratio = Math.min(1, Math.max(0, (offset - left) / (right - left)));
-      this.activeMonth = this.data?.stack
-        ? Math.min(this.maxMonth, Math.floor(ratio * (this.maxMonth + 1)))
-        : Math.round(ratio * this.maxMonth);
+      this.activeMonth = Math.round(ratio * this.maxMonth);
       this.draw();
     };
     canvas.addEventListener('pointermove', inspect);
@@ -111,9 +115,7 @@ export class SeriesChart {
     const right = width - 17;
     const top = data.valueAxisLabel ? 28 : 15;
     const bottom = height - 27;
-    const slot = (right - left) / (maxMonth + 1);
-    const x = data.stack ? (index: number) => left + (index + 0.5) * slot
-      : (index: number) => left + index * (right - left) / Math.max(1, maxMonth);
+    const x = (index: number) => left + index * (right - left) / Math.max(1, maxMonth);
     const y = (value: number) => bottom - (value - minimum) * (bottom - top) / (maximum - minimum);
     this.plot = { left, right, top, bottom, x, y };
 
@@ -140,7 +142,7 @@ export class SeriesChart {
     const stride = data.axisStep * Math.max(1, Math.ceil(maxMonth / data.axisStep / (width < 410 ? 3 : 4)));
     const lastLabel = data.axisLabel(maxMonth);
     const lastWidth = context.measureText(lastLabel).width;
-    const lastLeft = x(maxMonth) - (data.stack ? lastWidth / 2 : lastWidth);
+    const lastLeft = x(maxMonth) - lastWidth;
     let previousEnd = -Infinity;
     context.textAlign = 'center';
     for (let index = data.firstAxisIndex ?? 0; index < maxMonth; index += stride) {
@@ -151,23 +153,10 @@ export class SeriesChart {
       context.fillText(label, position, height - 11);
       previousEnd = position + halfWidth;
     }
-    context.textAlign = data.stack ? 'center' : 'right';
+    context.textAlign = 'right';
     context.fillText(lastLabel, x(maxMonth), height - 11);
 
-    const stack = data.stack;
-    if (stack) {
-      const barWidth = Math.min(46, 0.76 * slot);
-      data.values.forEach((total, index) => {
-        const barLeft = x(index) - barWidth / 2;
-        const split = y(stack.lower[index]);
-        context.fillStyle = '#7447d4';
-        context.fillRect(barLeft, split, barWidth, y(0) - split);
-        context.fillStyle = '#31947e';
-        context.fillRect(barLeft, y(total), barWidth, split - y(total));
-      });
-    } else {
-      this.drawLines(context, data, this.plot);
-    }
+    this.drawLines(context, data, this.plot);
     if (this.activeMonth !== null) this.drawSelection(context, width, this.activeMonth, this.plot, data);
   }
 
@@ -248,15 +237,12 @@ export class SeriesChart {
     heading.textContent = data.pointLabel(month);
     const format = data.formatValue ?? money;
     const values: (string | Node)[] = [];
-    if (data.stack) {
-      const lower = data.stack.lower[month];
-      values.push(data.stack.lowerLabel + ' ' + format(lower),
-        document.createElement('br'), data.stack.upperLabel + ' ' + format(value - lower),
-        document.createElement('br'), data.stack.totalLabel + ' ' + format(value));
-    } else {
-      values.push(data.label ? data.label + ' ' + format(value) : format(value));
-      if (data.comparison) {
-        values.push(document.createElement('br'), data.comparison.label + ' ' + format(data.comparison.values[month] ?? 0));
+    values.push(data.label ? data.label + ' ' + format(value) : format(value));
+    if (data.comparison) {
+      const compared = data.comparison.values[month] ?? 0;
+      values.push(document.createElement('br'), data.comparison.label + ' ' + format(compared));
+      if (data.totalLabel) {
+        values.push(document.createElement('br'), data.totalLabel + ' ' + format(value + compared));
       }
     }
     this.tooltip.replaceChildren(heading, ...values);
