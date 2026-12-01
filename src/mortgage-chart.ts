@@ -1,5 +1,5 @@
 import { SeriesChart } from './chart.ts';
-import { decimal, formatPaymentMonth, formatPaymentPerRuble, formatPaymentPeriod, formatPaymentYear, formatTerm, paymentAxisLabel } from './format.ts';
+import { decimal, formatMonthsSaved, formatPaymentMonth, formatPaymentPerRuble, formatPaymentPeriod, formatPaymentYear, paymentAxisLabel } from './format.ts';
 import type { PaymentStart } from './format.ts';
 import { bankPaymentRatios, cumulativeBankPayments, firstMonthInterestReachesPrincipal, halfRepaidMonth, summarizeSchedule } from './mortgage.ts';
 import type { MortgageResult } from './mortgage.ts';
@@ -54,7 +54,7 @@ export function setupBankPaymentsChart(card: HTMLElement) {
     comparison.hidden = !baseline;
     if (baseline) {
       interestSaved.textContent = rubles(baseline.totalInterest - result.totalInterest);
-      timeSaved.textContent = formatTerm(baseline.rows.length - result.rows.length, 'long');
+      timeSaved.textContent = formatMonthsSaved(baseline.rows.length - result.rows.length);
       multiples.textContent = decimal(baseline.totalInterest / baseline.principal) + '× → ' + decimal(ratios.interest) + '×';
     }
     const { paid, interest } = cumulativeBankPayments(result.rows);

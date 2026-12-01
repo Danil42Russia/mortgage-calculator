@@ -66,6 +66,7 @@ export function plural(value: number, forms: readonly [string, string, string]):
 
 export const yearWord = (value: number) => plural(value, ['год', 'года', 'лет']);
 export const monthWord = (value: number) => plural(value, ['месяц', 'месяца', 'месяцев']);
+export const formatMonthsSaved = (value: number) => value + '\u00a0' + monthWord(value).toUpperCase();
 
 export const firstPaymentYear = 2026;
 export const legacyStartMonth = firstPaymentYear + '-01';

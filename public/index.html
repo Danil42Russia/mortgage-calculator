@@ -84,7 +84,7 @@
           <label class="check-line reserve-payoff"><input id="budget-use-reserve" type="checkbox" aria-describedby="budget-payoff-hint"> Погасить остаток ипотеки из подушки</label>
           <p class="hint" id="budget-payoff-hint">После очередного платежа кредит закроется, как только остаток долга станет равен подушке или меньше неё.</p>
           <div class="hint" id="budget-payoff-result" role="status" hidden>
-            <strong id="budget-payoff-time"></strong>
+            <p><strong id="budget-payoff-time"></strong> — сокращение срока кредита при погашении из подушки.</p>
             <p id="budget-payoff-details"></p>
           </div>
         </fieldset>
@@ -105,7 +105,7 @@
               <span class="input-frame"><input id="budget-monthly-extra" type="text" inputmode="numeric" aria-describedby="budget-extra-hint budget-extra-effect"><span>₽/мес.</span></span>
             </label>
             <p class="hint" id="budget-extra-hint">С первого месяца эта сумма идёт из зарплаты сверх обязательного платежа и сокращает срок кредита.</p>
-            <p class="hint" id="budget-extra-effect" role="status" hidden></p>
+            <p class="hint" id="budget-extra-effect" role="status" hidden><strong id="budget-extra-months"></strong> — сокращение срока кредита по сравнению с ипотекой без ежемесячной доплаты.</p>
             <div id="budget-planned-payments"></div>
             <button type="button" class="outline-button add-payment" id="budget-add-payment">Добавить досрочный платёж</button>
           </div>
@@ -287,9 +287,9 @@
     </section>
     <section class="prepayment-comparison" data-prepayment-comparison hidden>
       <h3>Что дают ежемесячные доплаты</h3>
-      <dl class="bank-totals">
+      <p class="hint"><strong data-time-saved></strong> — сокращение срока кредита по сравнению с ипотекой без ежемесячной доплаты.</p>
+      <dl class="bank-totals prepayment-totals">
         <div><dt>Экономия на процентах</dt><dd data-interest-saved></dd></div>
-        <div><dt>Экономия времени</dt><dd data-time-saved></dd></div>
         <div><dt>Переплата без доплаты → с доплатой</dt><dd data-interest-multiples></dd></div>
       </dl>
     </section>

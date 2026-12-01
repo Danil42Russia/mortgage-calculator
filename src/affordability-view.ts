@@ -3,7 +3,7 @@ import type { AffordabilityInput } from './affordability.ts';
 import { calculatorHash, readChoiceParam, readNumberParam, restoreStartMonth } from './calculator-uri.ts';
 import { SeriesChart } from './chart.ts';
 import { setupBankPaymentsChart, setupMortgageChart } from './mortgage-chart.ts';
-import { decimal, formatPaymentMonth, formatPaymentPeriod, formatTerm, integer, legacyStartMonth, money, monthWord, numberFromInput, parseStartMonth, paymentAxisLabel, yearWord } from './format.ts';
+import { decimal, formatMonthsSaved, formatPaymentMonth, formatPaymentPeriod, formatTerm, integer, legacyStartMonth, money, monthWord, numberFromInput, parseStartMonth, paymentAxisLabel, yearWord } from './format.ts';
 import type { PaymentStart } from './format.ts';
 import { bindMoneyGrouping, bindPercentFormatting } from './money-input.ts';
 import { calculateReservePayoff, MAX_MORTGAGE_PRINCIPAL } from './mortgage.ts';
@@ -259,8 +259,7 @@ export function setupAffordability(onChange: () => void) {
     const baseline = payoff?.withoutMonthlyExtra ?? null;
     const monthlyMonthsSaved = baseline && schedule ? baseline.rows.length - schedule.rows.length : null;
     budgetElement('extra-effect').hidden = monthlyMonthsSaved === null;
-    budgetText('extra-effect', monthlyMonthsSaved === null ? '' : 'Срок кредита сокращается на '
-      + monthlyMonthsSaved + '\u00a0' + monthWord(monthlyMonthsSaved) + ' по сравнению с ипотекой без ежемесячной доплаты.');
+    budgetText('extra-months', monthlyMonthsSaved === null ? '' : formatMonthsSaved(monthlyMonthsSaved));
     plannedPayments.showApplied(start, months, schedule);
     const comparison = payoff?.lumpComparison;
     budgetElement('lump-comparison').hidden = !comparison;
@@ -281,7 +280,7 @@ export function setupAffordability(onChange: () => void) {
     budgetElement('payoff-result').hidden = !useReserve || !lastPayment;
     if (useReserve && payoff && lastPayment) {
       const fromReserve = lastPayment.fromReserve ?? 0;
-      budgetText('payoff-time', 'Погашение из подушки экономит ' + formatTerm(payoff.monthsSaved, 'long') + '.');
+      budgetText('payoff-time', formatMonthsSaved(payoff.monthsSaved));
       budgetText('payoff-details', 'Последний платёж — ' + formatPaymentPeriod(lastPayment.month, start)
         + '. Срок с учётом погашения — ' + formatTerm(lastPayment.month, 'long') + '.'
         + (fromReserve ? ' Из подушки уйдёт ' + decimal(fromReserve) + '\u00a0₽.' : '')
